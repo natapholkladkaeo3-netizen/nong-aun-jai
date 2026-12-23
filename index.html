@@ -3033,7 +3033,7 @@ function buildCare(){
   h+='<div class="xr">ชื่อผู้รับการดูแล'+F_(o.nm)+' อายุ'+F_(o.ag,'xn')+'ปี</div>';
   h+='<div class="xr">บ้านเลขที่'+F_(o.hn,'xn')+'หมู่ที่'+F_(o.mo,'xn')+'ตำบล'+F_(o.sb)+'อำเภอ'+F_(o.ds)+'จังหวัด'+F_(o.pv)+'</div>';
   h+='<div class="xr">ชื่อ-สกุล ผู้ดูแล'+F_(o.cg)+'</div>';
-  function qrow(k){var q=QS[k],a=d.q[k]||{v:'',f:''},inl=q[0].length<36,jl=JC[k]?JC[k].t:'พบ',hide=NF[k]||((g2||g3||g4)&&!a.f),lab=(k==='e1'||hide)?'':' <span'+(jl==='พบ'?'':' class="xl"')+'>'+esc(jl)+'</span>';
+  function qrow(k){var q=QS[k],a=d.q[k]||{v:'',f:''},inl=q[0].length<36,jl=JC[k]?JC[k].t:'พบ',hide=NF[k]||(k!=='e1'&&!a.f),lab=(k==='e1'||hide)?'':' <span'+(jl==='พบ'?'':' class="xl"')+'>'+esc(jl)+'</span>';
     var opts=bx(a.v===q[1])+' '+esc(q[1])+' &nbsp;'+bx(a.v===q[2])+' '+esc(q[2])+lab+(hide?'':F_(a.f));
     if(k==='a4'){var s5=(d.q.a5||{}).f||'',s6=(d.q.a6||{}).f||'';return '<div class="xo">'+esc(q[0])+' &nbsp;&nbsp;'+bx(a.v===q[1])+' '+esc(q[1])+' &nbsp;&nbsp;'+bx(a.v===q[2])+' '+esc(q[2])+(a.f?' <span class="xl">'+esc(JC.a4.t)+'</span>'+F_(a.f):'')+'</div>'+((s5||s6)?'<div class="xo"><span class="xl">ระยะแผลกดทับ</span>'+F_(s5)+'</div><div class="xo"><span class="xl">ระดับสารคัดหลั่ง</span>'+F_(s6)+'</div>':'')}
     if(k==='e1')return '<div class="xo">'+opts+'</div>';
