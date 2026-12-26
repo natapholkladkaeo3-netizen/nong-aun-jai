@@ -4109,7 +4109,7 @@ function dlLoad(){
   }).catch(function(){if(q!==DL.q)return;$('dll').innerHTML='';dlMsg('เชื่อมต่อระบบไม่ได้ กรุณาลองใหม่')});
 }
 var DLV={};
-function dlEd(){var s=ld();return !!s&&['admin','volunteer','manager','director'].indexOf(s.rl)>=0}
+function dlEd(){var s=ld();return !!s&&['admin','manager'].indexOf(s.rl)>=0}
 function dlVols(rows){
   if(!dlEd())return Promise.resolve();
   var need={};rows.forEach(function(r){var k=[r.province,r.amphoe,r.tambon].join('|');if(!DLV[k])need[k]=[r.province,r.amphoe,r.tambon]});
