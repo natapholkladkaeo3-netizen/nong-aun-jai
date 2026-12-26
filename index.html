@@ -2899,7 +2899,7 @@ function geo(p,d,s){go('cpv',Object.keys(G),'เลือกจังหวั�
 $('cpv').onchange=function(){geo($('cpv').value,'','')};
 $('cds').onchange=function(){geo($('cpv').value,$('cds').value,'')};
 geo('','','');
-function fill(r){Object.keys(F).forEach(function(k){if(k!=='pv'&&k!=='ds'&&k!=='sb')$(F[k]).value=r&&r[k]!=null?r[k]:''});geo(r&&r.pv||'',r&&r.ds||'',r&&r.sb||'');$('cerr').textContent='';mode();vclear();VCF='';vsync()}
+function fill(r){Object.keys(F).forEach(function(k){if(k!=='pv'&&k!=='ds'&&k!=='sb')$(F[k]).value=r&&r[k]!=null?r[k]:''});geo(r&&r.pv||'',r&&r.ds||'',r&&r.sb||'');$('cerr').textContent='';$('cgr').disabled=!!(r&&r.src==='db');$('cgr').title=(r&&r.src==='db')?'กลุ่มจากสรุปผลคัดกรอง (เปลี่ยนไม่ได้ในหน้านี้)':'';mode();vclear();VCF='';vsync()}
 function mode(){var r=find(cur());$('cmode').innerHTML=r?'กำลังแก้ไขรายชื่อ: <b>'+esc(r.nm)+'</b>':'รายใหม่ (ยังไม่ได้บันทึก)'}
 function toast(m){var t=$('ctoast');t.textContent=m;t.className='toast on';clearTimeout(toast.t);toast.t=setTimeout(function(){t.className='toast'},2600)}
 function val(){var o={};Object.keys(F).forEach(function(k){o[k]=$(F[k]).value.trim()});return o}
@@ -2919,7 +2919,33 @@ $('cclr').onclick=function(){try{localStorage.removeItem('care:cur')}catch(e){}f
 var CF='';
 function ageOf(d){if(!d||!d.y)return '';var t=new Date(),a=t.getFullYear()-(d.y-543);if(t.getMonth()+1<d.m||(t.getMonth()+1==d.m&&t.getDate()<d.d))a--;return a>=0?a:''}
 function addr(r){var a=[];if(r.hn)a.push('บ้านเลขที่ '+r.hn);if(r.mo)a.push('หมู่ '+r.mo);if(r.sb)a.push('ต.'+r.sb);if(r.ds)a.push('อ.'+r.ds);if(r.pv)a.push('จ.'+r.pv);return a.join(' ')}
+function isVol(){try{var s=JSON.parse(localStorage.getItem('sb:session')||'null');return !!s&&s.rl==='volunteer'}catch(e){return false}}
+var VR=null,VS='';
+function volLoad(){VS='load';VR=null;render();(window.CGDB?window.CGDB.list():Promise.resolve({ok:false,status:0,rows:[]})).then(function(x){VS=x.ok?'ok':'err'+x.status;VR=x.rows||[];render()})}
+function ageIso(d){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');if(!m)return '';var t=new Date(),a=t.getFullYear()-(+m[1]);if(t.getMonth()+1<+m[2]||(t.getMonth()+1===+m[2]&&t.getDate()<+m[3]))a--;return a>=0?String(a):''}
+function renderVol(){
+  var q=$('cdq').value.trim().toLowerCase(),h='';
+  if(VS==='load'){$('cdl').innerHTML='<div class="cde">กำลังโหลดรายชื่อผู้ที่คุณดูแล...</div>';return}
+  if(VS!=='ok'){$('cdl').innerHTML='<div class="cde">โหลดรายชื่อไม่สำเร็จ ('+esc(VS.replace('err',''))+') ตรวจว่าเชื่อมต่ออินเทอร์เน็ตและรัน SQL ล่าสุดใน Supabase แล้ว</div>';return}
+  var L=(VR||[]).filter(function(r){return !q||((r.first_name||'')+' '+(r.last_name||'')).toLowerCase().indexOf(q)>=0});
+  L.forEach(function(r){
+    var ad=[r.house_no?'บ้านเลขที่ '+r.house_no:'',r.moo?'หมู่ '+r.moo:'','ต.'+r.tambon,'อ.'+r.amphoe,'จ.'+r.province].filter(Boolean).join(' ');
+    var meta=[ageIso(r.birth_date)!==''?'อายุ '+ageIso(r.birth_date)+' ปี':'','กลุ่มที่ '+r.dep_group,ad].filter(Boolean).join(' · ');
+    h+='<div class="cdi"><div class="cdt"><b>'+esc(r.first_name+' '+r.last_name)+'</b><span>'+esc(meta)+'</span></div><button type="button" data-a="dbuse" data-id="'+esc(r.id_card)+'">เลือก</button></div>';
+  });
+  $('cdl').innerHTML=h||'<div class="cde">'+(q?'ไม่พบรายชื่อที่ค้นหา':'ยังไม่มีผู้มีภาวะพึ่งพิงที่กำหนดให้คุณเป็นผู้ดูแล (ผู้จัดการดูแลหรือ admin กำหนดได้ที่หน้า "รายชื่อผู้มีภาวะพึ่งพิง")')+'</div>';
+}
+function useDb(idc){
+  var e=(VR||[]).filter(function(x){return x.id_card===idc})[0];if(!e)return;
+  var ss=null;try{ss=JSON.parse(localStorage.getItem('sb:session')||'null')}catch(x){}
+  var id='e'+idc,l=list(),r=find(id),o={nm:e.first_name+' '+e.last_name,ag:ageIso(e.birth_date),gr:String(e.dep_group),hn:e.house_no||'',mo:e.moo||'',pv:e.province,ds:e.amphoe,sb:e.tambon,cg:e.assigned_name||(ss&&ss.nm)||'',src:'db'};
+  if(r){Object.keys(o).forEach(function(k){r[k]=o[k]});r.at=Date.now()}
+  else{r={id:id};Object.keys(o).forEach(function(k){r[k]=o[k]});r.at=Date.now();l.push(r)}
+  if(wr('care:list',l)&&wr('care:cur',id)){fill(r);open_(false);toast('เลือก '+r.nm+' แล้ว (กลุ่มที่ '+r.gr+')')}
+  else toast('บันทึกไม่สำเร็จ พื้นที่เก็บข้อมูลของเบราว์เซอร์อาจเต็ม');
+}
 function render(){
+  if(isVol()){renderVol();return}
   var q=$('cdq').value.trim().toLowerCase(),L=list().sort(function(a,b){return b.at-a.at}),h='',n=0,c=cur();
   L.forEach(function(r){
     if(q&&(r.nm||'').toLowerCase().indexOf(q)<0)return;n++;
@@ -2933,7 +2959,7 @@ function render(){
     P.forEach(function(p){var a=ageOf(p.dob);h+='<div class="cdi"><div class="cdt"><b>'+esc(p.name)+'</b><span>'+(a!==''?'อายุ '+a+' ปี':'')+'</span></div><button type="button" data-a="imp" data-id="'+esc(p.id)+'">ใช้</button></div>'})}
   $('cdl').innerHTML=h;
 }
-function open_(v){$('cdlg').classList.toggle('on',v);if(v){CF='';$('cdq').value='';render()}}
+function open_(v){$('cdlg').classList.toggle('on',v);if(v){CF='';$('cdq').value='';if(isVol())volLoad();else render()}}
 $('cpick').onclick=function(){open_(true)};
 $('cdc').onclick=function(){open_(false)};
 $('cdlg').addEventListener('click',function(e){if(e.target===$('cdlg'))open_(false)});
@@ -2941,7 +2967,8 @@ addEventListener('keydown',function(e){if(e.key==='Escape'&&$('cdlg').classList.
 $('cdq').oninput=render;
 $('cdl').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-a'),id=b.getAttribute('data-id');
-  if(a==='use'){var r=find(id);if(r){wr('care:cur',id);fill(r);open_(false);toast('เลือก '+r.nm+' แล้ว')}}
+  if(a==='dbuse'){useDb(id)}
+  else if(a==='use'){var r=find(id);if(r){wr('care:cur',id);fill(r);open_(false);toast('เลือก '+r.nm+' แล้ว')}}
   else if(a==='imp'){var p=window.PPL&&PPL.list().filter(function(x){return x.id===id})[0];if(p){try{localStorage.removeItem('care:cur')}catch(x){}fill(null);$('cnm').value=p.name;var g=ageOf(p.dob);$('cag').value=g;mode();open_(false);toast('นำเข้าชื่อ '+p.name+' แล้ว กรอกข้อมูลที่เหลือแล้วกดบันทึก')}}
   else if(a==='del'){CF=id;render()}
   else if(a==='no'){CF='';render()}
@@ -3836,6 +3863,7 @@ function refresh(force){
     else if(x[0].status>=400&&x[0].status<500){sv(null);paint()}
   }).catch(function(){});
 }
+window.CGDB={list:function(){return getTok().then(function(tok){var u=jp(tok).sub;return fetch(SU+'/rest/v1/elders?select=id_card,first_name,last_name,birth_date,province,amphoe,tambon,moo,house_no,dep_group,assigned_name&assigned_to=eq.'+encodeURIComponent(u)+'&dep_group=in.(1,2,3,4)&order=first_name&limit=500',{headers:hd(tok)})}).then(jsn).then(function(x){return{ok:x[0].ok,status:x[0].status,rows:Array.isArray(x[1])?x[1]:[]}}).catch(function(){return{ok:false,status:0,rows:[]}})}};
 var HUW=['admin','volunteer','manager','director'];
 window.HU={
   list:function(p,d,t){return fetch(SU+'/rest/v1/health_units?select=name&province=eq.'+encodeURIComponent(p)+'&amphoe=eq.'+encodeURIComponent(d)+'&tambon=eq.'+encodeURIComponent(t)+'&order=name',{headers:hd()}).then(function(r){return r.ok?r.json():[]}).then(function(a){return(a||[]).map(function(x){return x.name})})},
