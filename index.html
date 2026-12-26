@@ -3536,6 +3536,7 @@ paintClock();calc();showMG();
 #axdlg .axs{margin:0 0 6px;font-size:13.5px;font-weight:600;color:#5b7bb0;line-height:1.5}
 #axdlg label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px;color:#1f4d9a}
 #axdlg input,#axdlg select{width:100%;box-sizing:border-box;border:2px solid #cfe0f5;border-radius:12px;padding:10px 12px;font:600 16px inherit;font-family:inherit;background:#fff;color:#123}
+.axpr{position:relative}.axpr input{padding-right:78px!important}#axdlg .axey{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:#e8f0fc;color:#1f4d9a;font:700 13px inherit;font-family:inherit;border-radius:8px;padding:6px 12px;cursor:pointer}
 #axdlg input:focus,#axdlg select:focus{outline:none;border-color:#3a7be0}
 #axdlg select:disabled{background:#f2f5fa;color:#8a97ad}
 #axdlg input[type=radio]{width:20px;height:20px;padding:0;margin:0;accent-color:#1f4d9a}
@@ -3602,8 +3603,8 @@ html:not(.ax-ed) #health .smb .dbb.ed{display:none!important}
 <div data-n="3"><label for="axun">รพ.สต. ที่ดูแล</label><select id="axun" disabled></select><input id="axuo" type="text" maxlength="120" placeholder="พิมพ์ชื่อ รพ.สต." hidden style="margin-top:6px"></div>
 </div></div>
 <label for="axem">อีเมล</label><input id="axem" type="email" autocomplete="username" inputmode="email">
-<label for="axpw">รหัสผ่าน</label><input id="axpw" type="password" autocomplete="current-password">
-<div id="axrp" hidden><label for="axp2">ยืนยันรหัสผ่าน</label><input id="axp2" type="password" autocomplete="new-password"><p class="axs" style="margin-top:4px">รหัสผ่านอย่างน้อย 8 ตัวอักษร</p></div>
+<label for="axpw">รหัสผ่าน</label><div class="axpr"><input id="axpw" type="password" autocomplete="current-password"><button type="button" class="axey" data-for="axpw" aria-label="แสดงรหัสผ่าน">แสดง</button></div>
+<div id="axrp" hidden><label for="axp2">ยืนยันรหัสผ่าน</label><div class="axpr"><input id="axp2" type="password" autocomplete="new-password"><button type="button" class="axey" data-for="axp2" aria-label="แสดงรหัสผ่าน">แสดง</button></div><p class="axs" style="margin-top:4px">รหัสผ่านอย่างน้อย 8 ตัวอักษร</p></div>
 <div class="axi" id="axi" role="status" hidden></div>
 <div class="axe" id="axe" role="alert"></div>
 <div class="axb"><button type="button" class="no" id="axno">ยกเลิก</button><button type="submit" class="ok" id="axok">เข้าสู่ระบบ</button></div>
@@ -3656,7 +3657,9 @@ function mode(r){
   $('axe').textContent='';fields();
 }
 function info(t){var e=$('axi');e.hidden=!t;e.textContent=t||''}
-function op(v,m){$('axdlg').classList.toggle('on',v);if(v){mode(!!m);info('');$('axpw').value='';$('axp2').value='';setTimeout(function(){$(reg?'axrole':'axem').focus()},50)}}
+function hidePw(){['axpw','axp2'].forEach(function(i){$(i).type='password'});[].forEach.call(document.querySelectorAll('#axdlg .axey'),function(b){b.textContent='แสดง';b.setAttribute('aria-label','แสดงรหัสผ่าน')})}
+[].forEach.call(document.querySelectorAll('#axdlg .axey'),function(b){b.addEventListener('click',function(){var i=$(b.getAttribute('data-for')),sh=i.type==='password';i.type=sh?'text':'password';b.textContent=sh?'ซ่อน':'แสดง';b.setAttribute('aria-label',sh?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน')})});
+function op(v,m){$('axdlg').classList.toggle('on',v);if(v){mode(!!m);info('');$('axpw').value='';$('axp2').value='';hidePw();setTimeout(function(){$(reg?'axrole':'axem').focus()},50)}}
 function opts(sel,list,ph){sel.innerHTML='<option value="">'+ph+'</option>'+list.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join('')}
 function G(){return window.GEO||{}}
 function tamb(p,d){var g=G();return (g[p]&&g[p][d]?g[p][d].split(',').map(function(s){return s.slice(0,s.lastIndexOf(':'))}):[])}
