@@ -3583,6 +3583,10 @@ paintClock();calc();showMG();
 #axmg .axcl{width:100%;margin-top:10px;font:700 16px inherit;font-family:inherit;border-radius:14px;padding:11px;cursor:pointer;border:2px solid #1f4d9a;background:#fff;color:#1f4d9a}
 #health .smb .dbb{display:none!important;background:linear-gradient(135deg,#2fb36d,#17794a)!important}
 html.ax-in #health .smb .dbb{display:inline-block!important}
+html.ax-in #health .smb #hexp,html.ax-in #health .smb #himp,html.ax-in #health .smb #hsave{display:none!important}
+html.ax-in #health .smb{flex-wrap:nowrap;justify-content:center;gap:6px}
+html.ax-in .sm .smb button{padding:10px 14px;font-size:14px;white-space:nowrap}
+@media (max-width:560px){html.ax-in .sm .smb{gap:4px}html.ax-in .sm .smb button{flex:1 1 0;min-width:0;padding:8px 4px;font-size:12.5px;white-space:normal;line-height:1.25}}
 html.ax-in .menu li.axpub{display:none}
 @media (min-width:821px) and (orientation:landscape){html.ax-in .menu{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;width:38.5%;right:2.5%;top:24%;bottom:24%}html.ax-in .menu span{font-size:clamp(13px,1.4vw,20px)}}
 .menu li.axlist{display:none}html.ax-in .menu li.axlist{display:flex}
@@ -3602,6 +3606,17 @@ html.dl-on body{background:linear-gradient(#cfe4fb,#eaf4ff);align-items:flex-sta
 #deplist .dlgh i{font-style:normal;border-radius:99px;padding:3px 14px;color:#123}
 #deplist .dlr{background:#fff;border-radius:16px;padding:10px 14px;margin-bottom:7px;box-shadow:0 3px 10px rgba(60,110,190,.14);line-height:1.6;font-size:14.5px;border-left:6px solid var(--gc,#9bb)}
 #deplist .dlr b{font-size:16px}
+#deplist .dlr{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#deplist .dli{flex:1 1 300px;min-width:0}
+#deplist .dlcg{flex:0 1 380px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+#deplist .dlcg>b{font-size:14px;color:#1f4d9a}
+#deplist .dlcg select{flex:1 1 170px;width:auto;min-width:0;padding:7px 9px;font-size:14px}
+#deplist .dlcgb{font:700 14px inherit;font-family:inherit;border:0;border-radius:99px;padding:8px 18px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#4f9bec,#1f4d9a)}
+#deplist .dlcgb.ed{background:linear-gradient(135deg,#f0b43a,#d98a0b)}
+#deplist .dlcgb:disabled{opacity:.55;cursor:default}
+#deplist .dlcgm{flex:1 1 100%;text-align:right;font-size:13px;font-weight:700;color:#1b7a3a}
+#deplist .dlcgm.e{color:#c0262d}
+#deplist .dlcgt{font-size:14px;font-weight:700;color:#1f4d9a}
 #deplist .dle{color:#6b7a90;font-weight:600;padding:4px 2px}
 @media (max-width:560px){#deplist .dlfl{grid-template-columns:1fr}}
 @media print{#deplist{display:none!important}}
@@ -3989,15 +4004,58 @@ function dlSetup(pr,rl){
 }
 function dlLoad(){
   var q=++DL.q;$('dll').innerHTML='<p class="axs">กำลังโหลด...</p>';$('dlch').innerHTML='';$('dlsum').textContent='';
-  var u='/rest/v1/elders?select=id_card,first_name,last_name,birth_date,province,amphoe,tambon,moo,house_no,adl_score,adl_level,tai_group,dep_group,health_unit&dep_group=in.(1,2,3,4)&order=first_name&limit=1000';
+  var u='/rest/v1/elders?select=id_card,first_name,last_name,birth_date,province,amphoe,tambon,moo,house_no,adl_score,adl_level,tai_group,dep_group,health_unit,assigned_to,assigned_name&dep_group=in.(1,2,3,4)&order=first_name&limit=1000';
   var p=$('dlpv').value,d=$('dldt').value,t=$('dlsb').value;
   if(p)u+='&province=eq.'+encodeURIComponent(p);if(d)u+='&amphoe=eq.'+encodeURIComponent(d);if(t)u+='&tambon=eq.'+encodeURIComponent(t);
   getTok().then(function(tok){return fetch(SU+u,{headers:hd(tok)})}).then(jsn).then(function(x){
     if(q!==DL.q)return;
     if(!x[0].ok){$('dll').innerHTML='';dlMsg((x[0].status===401||x[0].status===403)?'ไม่มีสิทธิ์ดูข้อมูล หรือยังตั้งค่าฐานข้อมูลไม่ครบ ('+x[0].status+') ตรวจว่ารันไฟล์ SQL ล่าสุดใน Supabase แล้ว':'โหลดรายชื่อไม่สำเร็จ ('+x[0].status+')');return}
-    dlMsg('');DL.rows=Array.isArray(x[1])?x[1]:[];dlDraw();
+    dlMsg('');DL.rows=Array.isArray(x[1])?x[1]:[];DL.rows.forEach(function(r,i){r._i=i});
+    dlVols(DL.rows).then(function(){if(q===DL.q)dlDraw()});
   }).catch(function(){if(q!==DL.q)return;$('dll').innerHTML='';dlMsg('เชื่อมต่อระบบไม่ได้ กรุณาลองใหม่')});
 }
+var DLV={};
+function dlEd(){var s=ld();return !!s&&['admin','volunteer','manager','director'].indexOf(s.rl)>=0}
+function dlVols(rows){
+  if(!dlEd())return Promise.resolve();
+  var need={};rows.forEach(function(r){var k=[r.province,r.amphoe,r.tambon].join('|');if(!DLV[k])need[k]=[r.province,r.amphoe,r.tambon]});
+  var ks=Object.keys(need);if(!ks.length)return Promise.resolve();
+  return getTok().then(function(tok){
+    return Promise.all(ks.map(function(k){var a=need[k],h=hd(tok);h['Content-Type']='application/json';
+      return fetch(SU+'/rest/v1/rpc/list_volunteers',{method:'POST',headers:h,body:JSON.stringify({p_prov:a[0],p_amp:a[1],p_tam:a[2]})}).then(jsn).then(function(x){
+        if(x[0].ok&&Array.isArray(x[1]))DLV[k]=x[1];else{DLV[k]=[];DL.volerr=x[0].status}
+      }).catch(function(){DLV[k]=[];DL.volerr=0})}));
+  }).then(function(){if(DL.volerr!=null){dlMsg('โหลดรายชื่ออาสา/อสม. ไม่สำเร็จ ('+DL.volerr+') ตรวจว่ารัน SQL ส่วนที่ 10 ใน Supabase แล้ว');DL.volerr=null}});
+}
+function dlCg(r){
+  var as=r.assigned_to;
+  if(!dlEd())return as?'<div class="dlcg"><span class="dlcgt">ผู้ดูแล(CG): '+esc(r.assigned_name||'-')+'</span></div>':'';
+  var k=[r.province,r.amphoe,r.tambon].join('|'),vl=DLV[k]||[],edit=!as||r._ed,h='<div class="dlcg"><b>ผู้ดูแล(CG)</b>';
+  if(!edit){
+    h+='<select disabled><option>'+esc(r.assigned_name||'-')+'</option></select><button type="button" class="dlcgb ed" data-i="'+r._i+'" data-a="edit">แก้ไข</button>';
+  }else{
+    h+='<select id="dls'+r._i+'"><option value="">'+(as?'— ไม่กำหนดผู้ดูแล —':(vl.length?'เลือกผู้ดูแล(CG)':'ยังไม่มีอาสา/อสม. ในตำบลนี้'))+'</option>'+vl.map(function(v){return '<option value="'+esc(v.id)+'"'+(v.id===as?' selected':'')+'>'+esc(v.full_name)+'</option>'}).join('')+'</select><button type="button" class="dlcgb" data-i="'+r._i+'" data-a="save"'+(!vl.length&&!as?' disabled':'')+'>บันทึก</button>'+(as?'<button type="button" class="dlcgb ed" data-i="'+r._i+'" data-a="cancel">ยกเลิก</button>':'');
+  }
+  if(r._m)h+='<span class="dlcgm'+(r._me?' e':'')+'">'+esc(r._m)+'</span>';
+  return h+'</div>';
+}
+function dlSaveCg(r,btn){
+  var sel=$('dls'+r._i),v=sel?sel.value:'',nm=sel&&sel.selectedIndex>0?sel.options[sel.selectedIndex].text:null;
+  if(!v&&!r.assigned_to){r._m='กรุณาเลือกผู้ดูแล(CG)';r._me=1;dlDraw();return}
+  btn.disabled=true;btn.textContent='กำลังบันทึก...';
+  getTok().then(function(tok){var h=hd(tok);h['Content-Type']='application/json';
+    return fetch(SU+'/rest/v1/rpc/assign_caregiver',{method:'POST',headers:h,body:JSON.stringify({p_id_card:r.id_card,p_vol:v||null})})}).then(jsn).then(function(x){
+    if(x[0].ok){r.assigned_to=v||null;r.assigned_name=v?nm:null;r._ed=false;r._m='บันทึกผู้ดูแลแล้ว';r._me=0}
+    else{r._m=(x[0].status===401||x[0].status===403||x[0].status===404)?'บันทึกไม่ได้: ไม่มีสิทธิ์ หรือยังไม่ได้รัน SQL ส่วนที่ 10 ('+x[0].status+')':'บันทึกไม่สำเร็จ ('+x[0].status+')';r._me=1}
+    dlDraw();
+  }).catch(function(){r._m='เชื่อมต่อระบบไม่ได้';r._me=1;dlDraw()});
+}
+$('dll').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('.dlcgb'):null;if(!b)return;
+  var r=DL.rows[+b.getAttribute('data-i')],a=b.getAttribute('data-a');if(!r)return;
+  r._m='';
+  if(a==='edit'){r._ed=true;dlDraw()}else if(a==='cancel'){r._ed=false;dlDraw()}else if(a==='save')dlSaveCg(r,b);
+});
 function dlDraw(){
   var rows=DL.rows,s=ld(),full=s&&s.rl==='admin',cnt=[0,0,0,0,0];
   rows.forEach(function(r){cnt[r.dep_group]++});
@@ -4016,7 +4074,7 @@ function dlDraw(){
     h+=l.map(function(r){
       var id=String(r.id_card||''),idt=full?id:'xxxxxxxxx'+id.slice(-4);
       var ad=['บ้านเลขที่ '+r.house_no,r.moo?'หมู่ที่ '+r.moo:'','ต.'+r.tambon,'อ.'+r.amphoe,'จ.'+r.province].filter(Boolean).join(' ');
-      return '<div class="dlr" style="--gc:'+DLC[k]+'"><b>'+esc(r.first_name+' '+r.last_name)+'</b> · อายุ '+esc(ageOfIso(r.birth_date))+' ปี<br>เลขบัตร '+esc(idt)+'<br>'+esc(ad)+'<br>ADL: '+(r.adl_score!=null?esc(r.adl_score)+' คะแนน'+(r.adl_level?' ('+esc(r.adl_level)+')':''):'–')+' · TAI: '+esc(r.tai_group||'–')+(r.health_unit?' · รพ.สต.: '+esc(r.health_unit):'')+'</div>';
+      return '<div class="dlr" style="--gc:'+DLC[k]+'"><div class="dli"><b>'+esc(r.first_name+' '+r.last_name)+'</b> · อายุ '+esc(ageOfIso(r.birth_date))+' ปี<br>เลขบัตร '+esc(idt)+'<br>'+esc(ad)+'<br>ADL: '+(r.adl_score!=null?esc(r.adl_score)+' คะแนน'+(r.adl_level?' ('+esc(r.adl_level)+')':''):'–')+' · TAI: '+esc(r.tai_group||'–')+(r.health_unit?' · รพ.สต.: '+esc(r.health_unit):'')+'</div>'+dlCg(r)+'</div>';
     }).join('');
   }
   $('dll').innerHTML=h;
