@@ -895,6 +895,7 @@ html.cr-on body{background:linear-gradient(#cfe4fb,#eaf4ff);align-items:flex-sta
 #care .vhi.on{border-color:#3a7be0;background:#eef6ff}
 #care .vhi b{flex:1;min-width:120px;font-size:14px;color:#1c3f7a}
 #care .vhi button{border:0;border-radius:99px;padding:7px 13px;font:700 13px var(--f-ui);cursor:pointer;background:#1f4d9a;color:#fff}
+#care .vho{margin-left:auto;color:#7d8aa3;font-size:.85rem}
 #care .vhi button.d{background:#fff;color:#d8336b;border:2px solid #f0b4c8}
 #care .vhi button.dd{background:#d8336b}
 #care .vhi button.n{background:#e7edf6;color:#3b4d68}
@@ -906,6 +907,16 @@ html.cr-on body{background:linear-gradient(#cfe4fb,#eaf4ff);align-items:flex-sta
 #care .btns .bl{background:#1c9a63}
 #care .toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 #cerr{min-height:1.3em;color:#d8336b;font-weight:700;font-size:14px;margin:6px 0}
+#care .sgb{display:none;margin-top:12px}html.ax-in #care .sgb{display:block}html.ax-in #care .sgtxt{display:none}
+#care .sgr{margin:6px 0}#care .sgr>span{display:block;font-weight:700;font-size:.9rem;margin-bottom:4px}
+#care .sgbox{display:flex;align-items:center;justify-content:center;width:100%;max-width:420px;min-height:64px;border:2px dashed #9db6dd;border-radius:14px;background:#f6f9ff;color:#7d93b8;font:inherit;font-size:1rem;cursor:pointer;padding:4px}
+#care .sgbox img{max-height:56px;max-width:100%}#care .sgbox.off{background:#f1f3f6;border-color:#cfd6e2;color:#a0a8b6;cursor:not-allowed}#care .sgbox.has{border-style:solid;color:#12306b;background:#fff}
+#sgdlg{display:none;position:fixed;inset:0;z-index:130;background:rgba(20,40,80,.5);align-items:center;justify-content:center;padding:14px}#sgdlg.on{display:flex}
+#sgdlg .cdb{background:#fff;border-radius:22px;padding:16px;width:min(560px,100%);box-shadow:0 12px 40px rgba(0,0,0,.35)}#sgdlg .sgh{margin:0 0 8px;color:#5a6b8c;font-size:.9rem}
+#sgc{width:100%;height:auto;aspect-ratio:8/3;border:2px dashed #9db6dd;border-radius:12px;background:#fff;touch-action:none;cursor:crosshair;display:block}
+#sgdlg .pdb{display:flex;gap:8px;margin-top:12px}#sgdlg .pdb button{flex:1}
+#cprv .xsg{height:30px;max-width:200px;vertical-align:middle;margin-left:8px}
+@media print{#sgdlg{display:none!important}}
 #cdlg{display:none;position:fixed;inset:0;z-index:120;background:rgba(20,40,80,.5);align-items:center;justify-content:center;padding:14px}
 #cdlg.on{display:flex}
 #cdlg .cdb{background:#fff;border-radius:22px;padding:16px;width:min(480px,100%);max-height:86vh;max-height:86dvh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.35)}
@@ -940,6 +951,7 @@ html.cpv-on #cprv{display:flex}
 #cprv .ls .cphd{flex:none;margin-bottom:8px}
 #cprv .ls .cpcols{flex:1;min-height:0;display:flex;gap:16px}
 #cprv .ls .cpcol{flex:1 1 0;min-width:0;overflow:hidden;position:relative}
+#cprv .ls .cpcol::after{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border:1.5px solid #000;pointer-events:none}
 #cprv .ls .cpin{transform-origin:top left;width:640px}
 #cprv .ls .xt{font-size:15px;margin-bottom:4px}#cprv .ls .xd{min-height:1.55em}#cprv .ls .xv{font-size:12.5px}#cprv .ls .xg td{height:34px}#cprv .ls table{margin-top:0}
 #cmdlg{display:none;position:fixed;inset:0;z-index:125;background:rgba(20,40,80,.5);align-items:center;justify-content:center;padding:14px}
@@ -2873,7 +2885,8 @@ render();
 <div data-g="1 3"><div class="cvh">5. รายละเอียดอื่นๆ</div>
 <textarea class="hin" id="voth" rows="3" aria-label="รายละเอียดอื่นๆ"></textarea></div>
 <div data-g="2"><div class="cvh">5. กิจกรรมส่งเสริม/พัฒนาศักยภาพสมอง</div><div data-q="e1"></div></div>
-<div class="cvg2" style="margin-top:12px"><label class="f"><span>ลายมือชื่อญาติ/ผู้ป่วย (พิมพ์ชื่อ)</span><input class="hin" id="vsr" autocomplete="off"></label><label class="f"><span>ลายมือชื่อผู้ดูแล (CG) (พิมพ์ชื่อ)</span><input class="hin" id="vsc" autocomplete="off"></label></div>
+<div class="sgb" id="sgb"><div class="sgr"><span>ลายมือชื่อญาติ/ผู้ป่วย</span><button type="button" class="sgbox" data-k="sr"></button></div><div class="sgr"><span>ลายมือชื่อผู้ดูแล (CG)</span><button type="button" class="sgbox" data-k="sc"></button></div><div class="sgr"><span>ลายมือชื่อผู้จัดการดูแล (CM)</span><button type="button" class="sgbox" data-k="sm"></button></div><input type="hidden" id="vsm"></div>
+<div class="cvg2 sgtxt" style="margin-top:12px"><label class="f"><span>ลายมือชื่อญาติ/ผู้ป่วย (พิมพ์ชื่อ)</span><input class="hin" id="vsr" autocomplete="off"></label><label class="f"><span>ลายมือชื่อผู้ดูแล (CG) (พิมพ์ชื่อ)</span><input class="hin" id="vsc" autocomplete="off"></label></div>
 <div id="verr" role="alert"></div>
 <div class="btns"><button class="bl" id="vprint" type="button">พิมพ์บันทึก</button><button class="bs" id="vsave" type="button">บันทึกการเยี่ยม</button><button class="bc" id="vclr" type="button">เยี่ยมครั้งใหม่</button></div>
 <div class="cvh">ประวัติการเยี่ยมของผู้รับการดูแลคนนี้</div>
@@ -2899,6 +2912,7 @@ render();
 <div id="cmdlg" role="dialog" aria-modal="true" aria-labelledby="cmt"><div class="cmb"><h3 id="cmt">เลือกเดือนที่ต้องการพิมพ์</h3><select class="hin" id="cmsel"></select><p class="cmn">พิมพ์ทุกวันที่เยี่ยมในเดือนนั้น แนวนอน 1 แผ่น 2 วันที่</p><div class="cmbt"><button type="button" class="cmg" id="cmgo">พิมพ์</button><button type="button" class="cmc" id="cmx">ยกเลิก</button></div></div></div>
 <style id="cplsS" media="not all">@page{size:A4 landscape;margin:0}</style>
 <div id="pdlg" role="dialog" aria-modal="true" aria-labelledby="pdt"><div class="cdb"><h3 id="pdt">ข้อมูลผู้ป่วย</h3><div class="pdl" id="pdl"></div><div class="pdb"><button type="button" class="pds" id="pds">บันทึก</button><button type="button" class="cdx" id="pdc">ยกเลิก</button></div></div></div>
+<div id="sgdlg" role="dialog" aria-modal="true" aria-labelledby="sgt"><div class="cdb"><h3 id="sgt">ลงลายมือชื่อ</h3><p class="sgh">เซนต์ในกรอบด้านล่าง ใช้นิ้วหรือเมาส์</p><canvas id="sgc" width="640" height="240"></canvas><div class="pdb"><button type="button" class="pds" id="sgs">บันทึก</button><button type="button" class="cdx" id="sgcl">ล้าง</button><button type="button" class="cdx" id="sgx">ยกเลิก</button></div></div></div>
 <div id="cdlg" role="dialog" aria-modal="true" aria-labelledby="cdt"><div class="cdb"><h3 id="cdt">เลือกรายชื่อผู้รับการดูแล</h3><input class="hin" id="cdq" placeholder="ค้นหาชื่อ" autocomplete="off"><div class="cdl" id="cdl"></div><button class="cdx" id="cdc" type="button">ปิด</button></div></div>
 <script>
 (function(){
@@ -3064,7 +3078,7 @@ function dpInit(id){var el=$(id),cy=new Date().getFullYear()+543,h='<select clas
       S[2].value=by;S[1].value=+m[2];days();S[0].value=+m[3]}});
   el.focus=function(){S[0].focus()}}
 dpInit('vdt');
-var VF={dt:'vdt',info:'vinfo',t:'vt',s:'vs',d:'vd',h:'vh',r:'vr',oth:'voth',dem:'vdem',sr:'vsr',sc:'vsc'};
+var VF={dt:'vdt',info:'vinfo',t:'vt',s:'vs',d:'vd',h:'vh',r:'vr',oth:'voth',dem:'vdem',sr:'vsr',sc:'vsc',sm:'vsm'};
 var VID='',VCF='';
 function p2(x){return(x<10?'0':'')+x}
 function today(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
@@ -3125,20 +3139,21 @@ addEventListener('keydown',function(e){if(e.key==='Escape'&&$('pdlg').classList.
 function vclear(){
   PI={};AS='';AD='';adlShow();DEM=null;VID='';Object.keys(VF).forEach(function(k){$(VF[k]).value=''});$('vdt').value=today();
   QK.forEach(function(k){document.querySelectorAll('input[name="vq_'+k+'"]').forEach(function(x){x.checked=false});$('vf_'+k).value=''});
-  $('verr').textContent='';vtc();bsync();
+  $('verr').textContent='';vtc();bsync();sgRefresh();dateLock();
 }
 function vcollect(){
   var d={};Object.keys(VF).forEach(function(k){d[k]=$(VF[k]).value.trim()});d.q={};d.pi=JSON.parse(JSON.stringify(PI));d.adl=AS;d.adld=AD;d.amt=DEM?JSON.parse(JSON.stringify(DEM)):null;
   QK.forEach(function(k){var c=document.querySelector('input[name="vq_'+k+'"]:checked');d.q[k]={v:c?c.value:'',f:$('vf_'+k).value.trim()}});return d}
 function vfill(v){
   vclear();VID=v.id;AS=v.adl!=null?String(v.adl):'';AD=v.adld||'';adlShow();DEM=v.amt&&typeof v.amt==='object'?JSON.parse(JSON.stringify(v.amt)):null;PI=(v.pi&&typeof v.pi==='object')?JSON.parse(JSON.stringify(v.pi)):{};Object.keys(VF).forEach(function(k){$(VF[k]).value=v[k]!=null?v[k]:''});
-  QK.forEach(function(k){var a=(v.q&&v.q[k])||{v:'',f:''};if(a.v){document.querySelectorAll('input[name="vq_'+k+'"]').forEach(function(x){x.checked=(x.value===a.v)})}$('vf_'+k).value=a.f||''});vtc();bsync();
+  QK.forEach(function(k){var a=(v.q&&v.q[k])||{v:'',f:''};if(a.v){document.querySelectorAll('input[name="vq_'+k+'"]').forEach(function(x){x.checked=(x.value===a.v)})}$('vf_'+k).value=a.f||''});vtc();bsync();sgRefresh();dateLock();
 }
 
 function bd(iso){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso||'');return m?(+m[3])+'/'+(+m[2])+'/'+(+m[1]+543):''}
 function F_(t,c){return '<span class="xf'+(c?' '+c:'')+'">'+esc(t||'')+'&nbsp;</span>'}
 function bx(on){return '<span class="xb'+(on?' on':'')+'"></span>'}
 function DL(t,n){var L=String(t||'').split('\n');while(L.length<n)L.push('');return L.map(function(x){return '<div class="xd">'+esc(x)+'&nbsp;</div>'}).join('')}
+function SG(v){v=String(v||'');return /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(v)?'<img class="xsg" alt="ลายมือชื่อ" src="'+v+'">':esc(v)}
 function buildCare(o,d,part){
   o=o||val();d=d||vcollect();var h='',hh='';
   var g2=o.gr==='2',g3=o.gr==='3',g4=o.gr==='4';h+='<div class="xt">แบบบันทึกการเยี่ยมบ้านดูแลผู้ที่มีภาวะพึ่งพิงระยะยาว Long term care ( กลุ่มที่ '+'<span class="xl">'+(esc(o.gr)||'.....')+'</span>'+' )</div>';
@@ -3165,7 +3180,7 @@ function buildCare(o,d,part){
   if(!g4){
   h+=g3?'<div class="xs">4. สายยางให้อาหาร / สายสวนปัสสาวะ</div><div class="xq">- ตรวจดูสายให้อาหารและสายสวนปัสสาวะ เช่น มีตะกอนในสาย มีคราบสกปรก หรือไม่</div>'+qrow('k1'):'<div class="xs">4. การใช้ยา</div>'+qrow('d1');
   h+=g2?'<div class="xs">5. กิจกรรมส่งเสริม/พัฒนาศักยภาพสมอง</div>'+qrow('e1'):'<div class="xs">5. รายละเอียดอื่นๆ</div>'+DL(d.oth,2);}
-  h+='</td></tr><tr class="xg"><td>ลายมือชื่อญาติ/ผู้ป่วย <span class="xl">'+esc(d.sr)+'</span></td></tr><tr class="xg"><td>ลายมือชื่อผู้ดูแล ( CG ) <span class="xl">'+esc(d.sc)+'</span></td></tr><tr class="xg"><td>ลายมือชื่อผู้จัดการดูแล ( CM )</td></tr></table>';
+  h+='</td></tr><tr class="xg"><td>ลายมือชื่อญาติ/ผู้ป่วย <span class="xl">'+SG(d.sr)+'</span></td></tr><tr class="xg"><td>ลายมือชื่อผู้ดูแล ( CG ) <span class="xl">'+SG(d.sc)+'</span></td></tr><tr class="xg"><td>ลายมือชื่อผู้จัดการดูแล ( CM ) <span class="xl">'+SG(d.sm)+'</span></td></tr></table>';
   return part==='head'?hh:part==='body'?h:hh+h}
 function fitCare(){var w=$('cpw'),sc=$('cps'),PW=$('cprv').classList.contains('cpl')?1122:794,k=Math.min(1,(sc.clientWidth-24)/PW);w.style.transform='scale('+k+')';w.style.height=(w.scrollHeight*k)+'px';w.style.marginLeft=Math.max(0,(sc.clientWidth-24-PW*k)/2)+'px'}
 var TM=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -3239,7 +3254,8 @@ function vhist(){
   if(!r){$('vhist').innerHTML='<div class="vhe">บันทึกชื่อผู้รับการดูแลก่อน แล้วประวัติการเยี่ยมจะแสดงที่นี่</div>';return}
   var L=vget(r.id).slice().sort(function(a,b){return a.dt<b.dt?1:a.dt>b.dt?-1:b.at-a.at});
   if(!L.length)h='<div class="vhe">ยังไม่มีบันทึกการเยี่ยม</div>';
-  L.forEach(function(v){h+='<div class="vhi'+(v.id===VID?' on':'')+'"><b>เยี่ยมวันที่ '+esc(thd(v.dt))+(v.id===VID?' (กำลังแก้ไข)':'')+'</b><button type="button" data-a="open" data-id="'+esc(v.id)+'">เปิด</button>'+
+  L.forEach(function(v){if(!mine(v)){h+='<div class="vhi"><b>เยี่ยมวันที่ '+esc(thd(v.dt))+'</b><span class="vho">ผู้ดูแลคนอื่น</span></div>';return}
+    h+='<div class="vhi'+(v.id===VID?' on':'')+'"><b>เยี่ยมวันที่ '+esc(thd(v.dt))+(v.id===VID?' (กำลังแก้ไข)':'')+'</b><button type="button" data-a="open" data-id="'+esc(v.id)+'">เปิด</button>'+
     (VCF===v.id?'<button type="button" class="dd" data-a="del2" data-id="'+esc(v.id)+'">ยืนยันลบ</button><button type="button" class="n" data-a="no">ยกเลิก</button>':'<button type="button" class="d" data-a="del" data-id="'+esc(v.id)+'">ลบ</button>')+'</div>'});
   $('vhist').innerHTML=h}
 function vsync(){var g=$('cgr').value,on='1234'.indexOf(g)>=0&&g!=='';$('cvbox').hidden=!on;
@@ -3254,7 +3270,7 @@ $('vsave').onclick=function(){
   var m=visits(),L=Array.isArray(m[r.id])?m[r.id]:[],ex=null;
   if(VID)for(var i=0;i<L.length;i++)if(L[i].id===VID)ex=L[i];
   if(ex){Object.keys(d).forEach(function(k){ex[k]=d[k]});ex.at=Date.now()}
-  else{d.id='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);d.at=Date.now();L.push(d);VID=d.id}
+  else{d.by=uid();d.id='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);d.at=Date.now();L.push(d);VID=d.id}
   m[r.id]=L;
   if(wr('care:visits',m)){VCF='';mode();vhist();toast('บันทึกการเยี่ยมวันที่ '+thd(d.dt)+' แล้ว')}else toast('บันทึกไม่สำเร็จ พื้นที่เก็บข้อมูลของเบราว์เซอร์อาจเต็ม');
 };
@@ -3266,7 +3282,29 @@ $('vhist').addEventListener('click',function(e){
   else if(a==='no'){VCF='';vhist()}
   else if(a==='del2'){var m=visits();m[r.id]=vget(r.id).filter(function(x){return x.id!==id});wr('care:visits',m);if(VID===id)vclear();VCF='';vhist();toast('ลบบันทึกการเยี่ยมแล้ว')}
 });
-function show(){if(location.hash==='#care'){if(KEEP)KEEP=false;else fill(find(cur()))}else open_(false)}
+function uid(){try{var s=JSON.parse(localStorage.getItem('sb:session')||'null');return s&&s.at?JSON.parse(atob(s.at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||'':''}catch(e){return ''}}
+function mine(v){return !(inSess()&&sRole()==='volunteer')||!v.by||v.by===uid()}
+function dateLock(){var on=!!VID&&inSess()&&isVol();$('vdt').querySelectorAll('select').forEach(function(x){x.disabled=on})}
+var SGP={sr:['volunteer','manager'],sc:['volunteer'],sm:['manager']},SGN={sr:'ญาติ/ผู้ป่วย',sc:'ผู้ดูแล (CG)',sm:'ผู้จัดการดูแล (CM)'};
+function sgOk(k){return SGP[k].indexOf(sRole())>=0}
+function sgRefresh(){document.querySelectorAll('#sgb .sgbox').forEach(function(b){var k=b.getAttribute('data-k'),v=$(VF[k]).value,ok=sgOk(k);
+  b.className='sgbox'+(ok?'':' off')+(v?' has':'');
+  b.innerHTML=/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(v)?'<img alt="ลายมือชื่อ" src="'+v+'">':v?esc(v):(ok?'แตะเพื่อเซนต์ ลงลายมือชื่อ':'แตะเพื่อเซนต์ (เฉพาะ'+(k==='sm'?'ผู้จัดการดูแล':'ผู้ดูแล')+')')})}
+var SGK='',SGD=false,SGX=null;
+(function(){var c=$('sgc'),x=c.getContext('2d'),dr=false;SGX=x;
+  function pt(e){var r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}
+  function st(){x.lineWidth=4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111'}
+  c.addEventListener('pointerdown',function(e){e.preventDefault();dr=true;SGD=true;try{c.setPointerCapture(e.pointerId)}catch(z){}var p=pt(e);st();x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+.1,p[1]+.1);x.stroke()});
+  c.addEventListener('pointermove',function(e){if(!dr)return;e.preventDefault();var p=pt(e);x.lineTo(p[0],p[1]);x.stroke();x.beginPath();x.moveTo(p[0],p[1])});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(n){c.addEventListener(n,function(){dr=false})});
+})();
+function sgClear(){SGX.clearRect(0,0,640,240);SGD=false}
+function sgOpen(k){SGK=k;sgClear();$('sgt').textContent='ลงลายมือชื่อ '+SGN[k];$('sgdlg').classList.add('on')}
+$('sgb').addEventListener('click',function(e){var b=e.target.closest('.sgbox');if(!b)return;var k=b.getAttribute('data-k');if(!sgOk(k)){toast(k==='sm'?'เฉพาะผู้จัดการดูแลที่ล็อกอินเท่านั้นที่เซนต์ช่องนี้ได้':k==='sc'?'เฉพาะผู้ดูแลที่ล็อกอินเท่านั้นที่เซนต์ช่องนี้ได้':'ต้องล็อกอินเป็นผู้ดูแลหรือผู้จัดการดูแลจึงจะเซนต์ได้');return}sgOpen(k)});
+$('sgcl').onclick=sgClear;$('sgx').onclick=function(){$('sgdlg').classList.remove('on')};
+$('sgs').onclick=function(){if(!SGD){toast('ยังไม่ได้เซนต์ลงในกรอบ');return}$(VF[SGK]).value=$('sgc').toDataURL('image/png');$('sgdlg').classList.remove('on');sgRefresh()};
+$('sgdlg').addEventListener('click',function(e){if(e.target===$('sgdlg'))$('sgdlg').classList.remove('on')});
+function show(){sgRefresh();dateLock();if(location.hash==='#care'){if(KEEP)KEEP=false;else fill(find(cur()))}else open_(false)}
 addEventListener('hashchange',show);show();
 })();
 </script>
