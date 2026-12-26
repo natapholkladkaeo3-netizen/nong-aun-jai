@@ -356,9 +356,10 @@ html.pr-on body{background:linear-gradient(#cfe4fb,#eaf4ff);align-items:flex-sta
 .pc{background:#fff;border-radius:22px;padding:14px;margin:12px 0;box-shadow:0 4px 14px rgba(60,110,190,.14)}
 .pc h2{margin:0 0 10px;font-size:16px;color:var(--ink)}
 .rq{color:#e02a2a;font-weight:700;margin-left:2px}
+.hnote{display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--sub)}
 .pnote{margin:10px 4px 0;font-size:13px;color:var(--sub);font-weight:700}
 .pg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pc label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700;color:var(--sub);min-width:0}
+.pc label.f{display:block;font-size:13px;font-weight:700;color:var(--sub);min-width:0}.pc label.f>.hin,.pc label.f>.dob{display:flex;margin-top:3px;font-weight:500}.pc label.f>input.hin,.pc label.f>select.hin{display:block}
 .s3{grid-column:1/-1}
 @media(min-width:700px){.pg{grid-template-columns:repeat(4,1fr)}.s3{grid-column:span 3}}
 select.hin{appearance:auto}
@@ -1578,6 +1579,7 @@ var im=document.querySelector('.menu a[href="#health"] img');if(im)$('hmi').src=
 <label class="f">รหัสไปรษณีย์<input class="hin" id="pzip" readonly placeholder="–"></label>
 <label class="f">บ้านเลขที่<span class="rq">*</span><input class="hin" id="phn" aria-required="true" autocomplete="off"></label>
 <label class="f">หมู่ที่ (ถ้ามี)<input class="hin" id="pmo" inputmode="numeric" autocomplete="off"></label>
+<label class="f s3">รพ.สต. ที่รับผิดชอบ<select class="hin" id="phu" disabled><option value="">เลือกตำบลก่อน</option></select><input class="hin" id="phuo" maxlength="120" placeholder="พิมพ์ชื่อ รพ.สต. ที่ต้องการเพิ่ม" autocomplete="off" hidden style="margin-top:6px"><span class="hnote" id="phun" hidden></span></label>
 </div></div>
 <div class="pc"><h2>ข้อมูลทั่วไป</h2><div id="pchips"></div></div>
 <div id="perr" role="alert"></div>
@@ -1602,9 +1604,15 @@ for(i=1;i<=31;i++)dd.push([i,i]);for(i=cy;i>=cy-120;i--)yy.push([i,i]);
 opts($('pd'),dd,'วัน');opts($('pm'),MO.map(function(m,j){return[m,j+1]}),'เดือน');opts($('py'),yy,'ปี พ.ศ.');
 opts($('pprv'),Object.keys(GEO).map(function(x){return[x,x]}),'เลือกจังหวัด');
 function subs(p,d){return GEO[p][d].split(',').map(function(s){var j=s.lastIndexOf(':');return[s.slice(0,j),s.slice(0,j)+'|'+s.slice(j+1)]})}
-function onprv(){var p=$('pprv').value,d=$('pdis'),s=$('psub');d.disabled=!p;s.disabled=true;opts(d,p?Object.keys(GEO[p]).map(function(x){return[x,x]}):[],'เลือกอำเภอ / เขต');opts(s,[],'เลือกตำบล / แขวง');$('pzip').value=''}
-function ondis(){var p=$('pprv').value,d=$('pdis').value,s=$('psub');s.disabled=!d;opts(s,d?subs(p,d):[],'เลือกตำบล / แขวง');$('pzip').value=''}
-function onsub(){var v=$('psub').value;$('pzip').value=v?v.split('|')[1]:''}
+var HQ=0,HOTH='__other';
+function huOpts(names,sel){var s=$('phu'),l=names.slice();if(sel&&l.indexOf(sel)<0)l.push(sel);s.innerHTML='<option value="">'+(l.length?'เลือก รพ.สต.':'ยังไม่มีรายชื่อในตำบลนี้ — เลือก "พิมพ์เพิ่ม"')+'</option>'+l.map(function(x){return '<option>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>'}).join('')+'<option value="'+HOTH+'">อื่นๆ (พิมพ์เพิ่ม)</option>';s.disabled=false;s.value=sel||'';$('phuo').hidden=true;$('phuo').value=''}
+function huReset(){HQ++;var s=$('phu');s.innerHTML='<option value="">เลือกตำบลก่อน</option>';s.disabled=true;$('phuo').hidden=true;$('phuo').value='';$('phun').hidden=true}
+function huLoad(sel){var p=$('pprv').value,d=$('pdis').value,t=($('psub').value||'').split('|')[0];if(!(p&&d&&t)){huReset();return}var q=++HQ,s=$('phu');s.disabled=true;s.innerHTML='<option value="">กำลังโหลดรายชื่อ...</option>';var go=window.HU?window.HU.list(p,d,t):Promise.resolve([]);go.catch(function(){return[]}).then(function(a){if(q!==HQ)return;huOpts(a||[],sel)})}
+addEventListener('hu-ready',function(){if($('psub').value)huLoad($('phu').value===HOTH?'':$('phu').value)});
+$('phu').onchange=function(){var o=this.value===HOTH;$('phuo').hidden=!o;if(o)$('phuo').focus();else $('phuo').value=''};
+function onprv(){var p=$('pprv').value,d=$('pdis'),s=$('psub');d.disabled=!p;s.disabled=true;opts(d,p?Object.keys(GEO[p]).map(function(x){return[x,x]}):[],'เลือกอำเภอ / เขต');opts(s,[],'เลือกตำบล / แขวง');$('pzip').value='';huReset()}
+function ondis(){var p=$('pprv').value,d=$('pdis').value,s=$('psub');s.disabled=!d;opts(s,d?subs(p,d):[],'เลือกตำบล / แขวง');$('pzip').value='';huReset()}
+function onsub(){var v=$('psub').value;$('pzip').value=v?v.split('|')[1]:'';huLoad()}
 $('pprv').onchange=onprv;$('pdis').onchange=ondis;$('psub').onchange=onsub;
 function valid(d,m,y){var t=new Date(y-543,m-1,d);return t.getFullYear()==y-543&&t.getMonth()==m-1&&t.getDate()==d&&t<=new Date()}
 function age(p){var t=new Date(),a=t.getFullYear()-(p.y-543);if(t.getMonth()+1<p.m||(t.getMonth()+1==p.m&&t.getDate()<p.d))a--;return a}
@@ -1612,13 +1620,13 @@ function calc(){var d=+$('pd').value,m=+$('pm').value,y=+$('py').value;$('pag').
 $('pd').onchange=calc;$('pm').onchange=calc;$('py').onchange=calc;
 $('pid').oninput=function(){this.value=this.value.replace(/\D/g,'')};
 function gv(k){var c=document.querySelector('input[name=g_'+k+']:checked');return c?c.value:''}
-function get(){var p={name:$('pn').value.trim(),lname:$('pln').value.trim(),phone:$('pph').value.trim(),id:$('pid').value.trim(),d:+$('pd').value,m:+$('pm').value,y:+$('py').value,sex:gv('sex'),prov:$('pprv').value,dist:$('pdis').value,sub:($('psub').value||'').split('|')[0],zip:$('pzip').value,house:$('phn').value.trim(),moo:$('pmo').value.trim(),cname:$('pcn').value.trim(),cphone:$('pcp').value.trim()};
+function get(){var p={name:$('pn').value.trim(),lname:$('pln').value.trim(),phone:$('pph').value.trim(),id:$('pid').value.trim(),d:+$('pd').value,m:+$('pm').value,y:+$('py').value,sex:gv('sex'),prov:$('pprv').value,dist:$('pdis').value,sub:($('psub').value||'').split('|')[0],zip:$('pzip').value,house:$('phn').value.trim(),moo:$('pmo').value.trim(),cname:$('pcn').value.trim(),cphone:$('pcp').value.trim(),hu:($('phu').value===HOTH?$('phuo').value.trim().replace(/\s+/g,' '):$('phu').value),huNew:$('phu').value===HOTH&&!!$('phuo').value.trim()};
   CH.forEach(function(c){p[c[0]]=gv(c[0]);if(c[3])p[c[0]+'Other']=$('o_'+c[0]).value.trim()});return p}
 function setForm(p){p=p||{};
   var map={pn:'name',pln:'lname',pph:'phone',pid:'id',phn:'house',pmo:'moo',pcn:'cname',pcp:'cphone'};
   for(var k in map)$(k).value=p[map[k]]||'';
   $('pd').value=p.d||'';$('pm').value=p.m||'';$('py').value=p.y||'';calc();
-  $('pprv').value=p.prov||'';onprv();if(p.prov){$('pdis').value=p.dist||'';ondis();if(p.dist){$('psub').value=p.sub?p.sub+'|'+p.zip:'';onsub()}}
+  $('pprv').value=p.prov||'';onprv();if(p.prov){$('pdis').value=p.dist||'';ondis();if(p.dist){$('psub').value=p.sub?p.sub+'|'+p.zip:'';$('pzip').value=p.sub?p.zip:'';if(p.sub)huLoad(p.hu||'');else huReset()}}
   document.querySelectorAll('#person input[type=radio]').forEach(function(r){r.checked=false});
   ['sex'].concat(CH.map(function(c){return c[0]})).forEach(function(k){var v=p[k];if(!v)return;var r=document.querySelector('input[name=g_'+k+'][value="'+v+'"]');if(r)r.checked=true});
   CH.forEach(function(c){if(!c[3])return;var o=$('o_'+c[0]),on=p[c[0]]==='อื่นๆ';o.disabled=!on;o.value=on?(p[c[0]+'Other']||''):''});
@@ -1637,10 +1645,14 @@ $('psave').onclick=function(){
   if(!valid(p.d,p.m,p.y))bad('กรุณาเลือกวัน เดือน ปีเกิดให้ถูกต้อง','pd');
   if(!p.prov||!p.dist||!p.sub)bad('กรุณาเลือกจังหวัด อำเภอ และตำบลให้ครบ',!p.prov?'pprv':!p.dist?'pdis':'psub');
   if(!p.house)bad('กรุณากรอกบ้านเลขที่','phn');
+  if($('phu').value===HOTH&&!p.hu)bad('กรุณาพิมพ์ชื่อ รพ.สต. หรือเลือกจากรายชื่อ','phuo');
+  if(p.hu&&p.hu.length<4)bad('ชื่อ รพ.สต. สั้นเกินไป','phuo');
   $('perr').textContent=er;
   if(er){f.focus();f.scrollIntoView({block:'center'});return}
+  var nu=p.huNew;delete p.huNew;
   P=p;try{localStorage.setItem('health:person',JSON.stringify(P))}catch(e){}
   fillH();location.hash='#health';toast('htoast','บันทึกข้อมูลเรียบร้อยแล้วค่ะ');
+  if(nu&&window.HU)window.HU.add(p.prov,p.dist,p.sub,p.hu).then(function(m){if(m)toast('htoast',m)});
 };
 var im=document.querySelector('.menu a[href="#health"] img');if(im)$('pmi').src=im.src;
 fillH();setForm(P);
@@ -3570,6 +3582,8 @@ paintClock();calc();showMG();
 #axmg .axcl{width:100%;margin-top:10px;font:700 16px inherit;font-family:inherit;border-radius:14px;padding:11px;cursor:pointer;border:2px solid #1f4d9a;background:#fff;color:#1f4d9a}
 #health .smb .dbb{display:none!important;background:linear-gradient(135deg,#2fb36d,#17794a)!important}
 html.ax-in #health .smb .dbb{display:inline-block!important}
+html.ax-in .menu li.axpub{display:none}
+@media (min-width:821px) and (orientation:landscape){html.ax-in .menu{grid-template-rows:1fr;top:30%;bottom:30%}}
 html:not(.ax-ed) #health .smb .dbb.ed{display:none!important}
 #axdb{display:none;position:fixed;inset:0;z-index:150;background:rgba(20,40,80,.5);align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
 #axdb.on{display:flex}
@@ -3635,6 +3649,7 @@ function stat(tok){
 /* ---------- แถบมุมขวาบน ---------- */
 function paint(){
   var s=ld(),b=$('axbar'),h=document.documentElement.classList;
+  [].forEach.call(document.querySelectorAll('.menu a[href="#adl"],.menu a[href="#tai"]'),function(a){if(a.parentNode)a.parentNode.classList.add('axpub')});
   h.toggle('ax-in',!!s);h.toggle('ax-ed',!!s&&['admin','volunteer','manager','director'].indexOf(s.rl)>=0);
   if(!s){b.innerHTML='<button type="button" id="axli">เข้าสู่ระบบ</button>';$('axli').onclick=function(){op(true)};return}
   var adm=(s.rl==='admin'||s.rl==='manager');
@@ -3778,6 +3793,23 @@ function refresh(force){
     else if(x[0].status>=400&&x[0].status<500){sv(null);paint()}
   }).catch(function(){});
 }
+var HUW=['admin','volunteer','manager','director'];
+window.HU={
+  list:function(p,d,t){return fetch(SU+'/rest/v1/health_units?select=name&province=eq.'+encodeURIComponent(p)+'&amphoe=eq.'+encodeURIComponent(d)+'&tambon=eq.'+encodeURIComponent(t)+'&order=name',{headers:hd()}).then(function(r){return r.ok?r.json():[]}).then(function(a){return(a||[]).map(function(x){return x.name})})},
+  add:function(p,d,t,name){
+    var s=ld(),pre='บันทึกเรียบร้อยแล้วค่ะ · ';
+    if(!s||HUW.indexOf(s.rl)<0)return Promise.resolve(pre+'เก็บชื่อ รพ.สต. ในเครื่องแล้ว (เพิ่มเข้าระบบได้เมื่อล็อกอินเป็นผู้ปฏิบัติงาน)');
+    return window.HU.list(p,d,t).then(function(l){
+      if(l.some(function(x){return String(x).trim()===name}))return null;
+      return getTok().then(function(tok){var h=hd(tok);h.Prefer='return=minimal';return fetch(SU+'/rest/v1/health_units',{method:'POST',headers:h,body:JSON.stringify({province:p,amphoe:d,tambon:t,name:name})})}).then(jsn).then(function(x){
+        if(x[0].ok)return pre+'เพิ่ม รพ.สต. '+name+' เข้าระบบสำหรับตำบลนี้แล้ว';
+        if(x[0].status===401||x[0].status===403)return pre+'แต่เพิ่ม รพ.สต. เข้าระบบไม่ได้ (เพิ่มได้เฉพาะตำบลที่คุณรับผิดชอบ หรือยังไม่ได้รัน SQL ล่าสุด)';
+        return pre+'แต่เพิ่ม รพ.สต. เข้าระบบไม่สำเร็จ ('+x[0].status+')';
+      });
+    }).catch(function(){return pre+'แต่เชื่อมต่อระบบไม่ได้ จึงยังไม่ได้เพิ่ม รพ.สต. เข้าระบบ'});
+  }
+};
+try{dispatchEvent(new Event('hu-ready'))}catch(e){}
 function getTok(){return refresh().then(function(){var s=ld();if(!s)throw new Error('no session');return s.at})}
 function recheck(){
   var s=ld();if(!s)return;
@@ -3853,6 +3885,7 @@ function dbSave(){
   var rec={id_card:String(P.id),first_name:P.name,last_name:P.lname,birth_date:(P.y-543)+'-'+p2(P.m)+'-'+p2(P.d),province:P.prov,amphoe:P.dist,tambon:P.sub,moo:P.moo||null,house_no:P.house};
   if(a&&a.score!=null){rec.adl_score=a.score;rec.adl_level=a.level||null;rec.adl_at=new Date(a.at||Date.now()).toISOString();if(an)rec.adl_answers=an}
   if(t&&t.group){rec.tai_group=t.group;rec.tai_at=new Date(t.at||Date.now()).toISOString();if(t.scores)rec.tai_scores=t.scores}
+  if(P.hu)rec.health_unit=P.hu;
   var dp=depOf(a,t);if(dp!=null)rec.dep_group=dp;
   var b=$('hdbs');b.disabled=true;
   getTok().then(function(tok){var h=hd(tok);h.Prefer='resolution=merge-duplicates,return=minimal';return fetch(SU+'/rest/v1/elders?on_conflict=id_card',{method:'POST',headers:h,body:JSON.stringify(rec)})}).then(jsn).then(function(x){
@@ -3888,7 +3921,8 @@ function dbPull(r){
   if(ex)PPL.use(ex.id);else PPL.add();
   var q=(r.birth_date||'').split('-'),P=lp('health:person')||{};
   P.name=r.first_name;P.lname=r.last_name;P.id=r.id_card;P.d=+q[2];P.m=+q[1];P.y=(+q[0])+543;
-  if(P.prov!==r.province||P.dist!==r.amphoe||P.sub!==r.tambon)P.zip=zipOf(r.province,r.amphoe,r.tambon);
+  if(P.prov!==r.province||P.dist!==r.amphoe||P.sub!==r.tambon){P.zip=zipOf(r.province,r.amphoe,r.tambon);P.hu=''}
+  if(r.health_unit)P.hu=r.health_unit;
   P.prov=r.province;P.dist=r.amphoe;P.sub=r.tambon;P.house=r.house_no;P.moo=r.moo||'';
   localStorage.setItem('health:person',JSON.stringify(P));
   if(r.adl_score!=null){
