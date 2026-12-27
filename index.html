@@ -945,7 +945,7 @@ html.cpv-on #cprv{display:flex}
 #cprv .cpt .cpk{background:#22a06b;color:#fff}
 #cprv .cps{flex:1;overflow:auto;padding:12px}
 #cprv .cpt{justify-content:flex-start}#cprv .cpt b{margin-right:2px}
-@media (max-width:700px){html.ax-in #cprv .cpt{padding-top:108px}}
+@media (max-width:700px){html.ax-in #cprv .cpt{padding-top:58px}}
 #cprv.cpl .cpw{width:1122px}
 #cprv .cpg.ls{width:1122px;min-height:0;padding:0;background:transparent;box-shadow:none;font:13px/1.55 var(--f-ui)}
 #cprv .ls .cpsh{width:1122px;height:790px;box-sizing:border-box;padding:22px 30px 20px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.2);margin-bottom:14px;display:flex;flex-direction:column;overflow:hidden;break-after:page;page-break-after:always}
@@ -3669,7 +3669,11 @@ paintClock();calc();showMG();
 
 <style>
 #axbar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;z-index:140;display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:flex-end;gap:6px;max-width:calc(100vw - 20px);font-family:inherit}
-@media (max-width:700px) and (orientation:portrait){#axbar{gap:4px}#axbar button{font-size:12.5px;padding:5px 12px}#axbar button.out{padding:3px 10px}#axbar button.mgb{padding:4px 10px}#axbar .axu{font-size:12px;padding:4px 10px;max-width:60vw}html.ax-in body>section{padding-top:112px!important}}
+#axbar .axhb{width:44px;height:44px;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#1f4d9a}
+#axbar .axhb i{display:block;width:22px;height:3px;border-radius:3px;background:#fff;transition:transform .2s,opacity .2s}
+#axbar .axhb[aria-expanded=true] i:nth-child(1){transform:translateY(8px) rotate(45deg)}#axbar .axhb[aria-expanded=true] i:nth-child(2){opacity:0}#axbar .axhb[aria-expanded=true] i:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+#axbar .axdd{position:absolute;top:52px;right:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px}#axbar .axdd[hidden]{display:none}
+#axbar .axdd .axu{max-width:70vw}#axbar .axdd button{white-space:nowrap}
 #axbar button{font:700 14px inherit;font-family:inherit;border:0;border-radius:99px;padding:7px 16px;cursor:pointer;background:#1f4d9a;color:#fff;box-shadow:0 2px 8px rgba(20,40,80,.25)}
 #axbar button.out{background:#fff;color:#1f4d9a;border:2px solid #1f4d9a;padding:5px 12px}
 #axbar button.mgb{background:#e8a317;color:#3a2a00;padding:6px 12px}
@@ -3881,10 +3885,14 @@ function paint(){
   h.toggle('ax-in',!!s);h.toggle('ax-rp',!!s&&['admin','manager','director','sso','pho'].indexOf(s.rl)>=0);h.toggle('ax-ed',!!s&&['admin','volunteer','manager','director'].indexOf(s.rl)>=0);
   if(!s){b.innerHTML='<button type="button" id="axli">เข้าสู่ระบบ</button>';$('axli').onclick=function(){op(true)};return}
   var adm=(s.rl==='admin'||s.rl==='manager');
-  b.innerHTML='<span class="axu" title="'+esc(s.em)+' · '+esc(RL[s.rl]||'')+'">'+esc(s.nm||s.em)+'</span>'+(adm?'<button type="button" class="mgb" id="axmb">จัดการผู้ใช้</button>':'')+'<button type="button" class="out" id="axlo">ออกจากระบบ</button>';
-  $('axlo').onclick=out;if(adm)$('axmb').onclick=mgOpen;
+  b.innerHTML='<button type="button" class="axhb" id="axhb" aria-label="เมนูผู้ใช้" aria-expanded="false" aria-controls="axdd"><i></i><i></i><i></i></button><div class="axdd" id="axdd" hidden><span class="axu" title="'+esc(s.em)+' · '+esc(RL[s.rl]||'')+'">'+esc(s.nm||s.em)+'</span>'+(adm?'<button type="button" class="mgb" id="axmb">จัดการผู้ใช้</button>':'')+'<button type="button" class="out" id="axlo">ออกจากระบบ</button></div>';
+  function hbs(o){$('axdd').hidden=!o;$('axhb').setAttribute('aria-expanded',o?'true':'false')}
+  $('axhb').onclick=function(e){e.stopPropagation();hbs($('axdd').hidden)};
+  $('axlo').onclick=function(){hbs(false);out()};if(adm)$('axmb').onclick=function(){hbs(false);mgOpen()};
 }
 /* ---------- ฟอร์มเข้าสู่ระบบ / ลงทะเบียน ---------- */
+document.addEventListener('click',function(e){var d=$('axdd');if(d&&!d.hidden&&!e.target.closest('#axbar'))d.hidden=true,$('axhb').setAttribute('aria-expanded','false')});
+document.addEventListener('keydown',function(e){var d=$('axdd');if(e.key==='Escape'&&d&&!d.hidden){d.hidden=true;$('axhb').setAttribute('aria-expanded','false')}});
 function idx(){var i=RK.indexOf($('axrole').value);return i<0?0:i+1}
 function fields(){
   var n=idx();$('axfl').hidden=!n;
