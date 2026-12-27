@@ -26,15 +26,18 @@ if(!Array.isArray(LIST)){
 }
 if(!find(CUR)){CUR=LIST.length?LIST[0].id:mk().id;save();put('people:cur',CUR)}
 Storage.prototype.getItem=function(k){return G.call(this,(this===LS&&RX.test(k))?'u:'+CUR+':'+k:k)};
+function ping(){try{dispatchEvent(new Event('ppl-change'))}catch(e){}}
 Storage.prototype.setItem=function(k,v){
   if(this===LS&&RX.test(k)){
-    St.call(this,'u:'+CUR+':'+k,v);
+    var kk='u:'+CUR+':'+k;
+    if(G.call(this,kk)===String(v))return;
+    St.call(this,kk,v);
     var p=find(CUR);if(p){p.at=Date.now();if(k==='health:person')info(p,v);try{save()}catch(e){}}
-    return;
+    ping();return;
   }
   return St.call(this,k,v);
 };
-Storage.prototype.removeItem=function(k){return R.call(this,(this===LS&&RX.test(k))?'u:'+CUR+':'+k:k)};
+Storage.prototype.removeItem=function(k){var r=R.call(this,(this===LS&&RX.test(k))?'u:'+CUR+':'+k:k);if(this===LS&&RX.test(k)){var p=find(CUR);if(p){p.at=Date.now();try{save()}catch(e){}}ping()}return r};
 function wipe(id){var pre='u:'+id+':';allKeys().forEach(function(k){if(k.indexOf(pre)===0)del(k)})}
 window.PPL={
   list:function(){return LIST.slice()},
@@ -50,6 +53,17 @@ window.PPL={
     save();put('people:cur',CUR);
   },
   clear:function(){wipe(CUR);var p=find(CUR);if(p){p.name='';p.cid='';p.dob=null;p.at=Date.now();save()}},
+  at:function(){var p=find(CUR);return p?p.at:0},
+  atOf:function(id){var p=find(id);return p?p.at:0},
+  applySnap:function(d,at){
+    var c=PPL.clean(d).data,P=null;try{P=JSON.parse(c['health:person']||'null')}catch(e){}
+    var ex=(P&&P.id)?PPL.findCid(String(P.id)):null,p=ex||mk();
+    if(ex)wipe(p.id);
+    Object.keys(c).forEach(function(k){put('u:'+p.id+':'+k,c[k])});
+    if(c['health:person'])info(p,c['health:person']);
+    p.at=at||Date.now();CUR=p.id;save();put('people:cur',CUR);return p.id;
+  },
+  wipeAll:function(){allKeys().forEach(function(k){if(/^(u:|people:|sy:|syp:)/.test(k))del(k)})},
   dump:function(){var o={},pre='u:'+CUR+':';allKeys().forEach(function(k){if(k.indexOf(pre)===0){var kk=k.slice(pre.length);if(RX.test(kk))o[kk]=raw(k)}});return o},
   clean:function(d){var o={},n=0;Object.keys(d||{}).forEach(function(k){if(RX.test(k)&&typeof d[k]==='string'){o[k]=d[k];n++}});return{data:o,n:n}},
   importData:function(d){
@@ -334,6 +348,7 @@ html.hl-on body{background:linear-gradient(#cfe4fb,#eaf4ff);align-items:flex-sta
 #health .toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));white-space:normal;text-align:center;max-width:90vw;width:max-content}
 @media print{html.hl-on body{background:#fff}#health .btns,#health .ac,#health .toast,#health .sm button{display:none}#health .hr{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
 
+.hsync{margin:6px 4px;font-size:13px;font-weight:700;color:#1f7a2a}.hsync.w{color:#8a5a00}.hsync.e{color:#c0392b}
 .pfh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px}
 .hin[readonly]{background:#f1f6fc}
 .ov{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,50,100,.45)}
@@ -1406,6 +1421,7 @@ upd();
 <label class="s2">โทร<input class="hin" id="hp" readonly placeholder="–"></label>
 <label class="s4">ที่อยู่<input class="hin" id="hadr" readonly placeholder="–"></label>
 </div>
+<div id="hsync" class="hsync" hidden></div>
 <div id="hrows"></div>
 <div class="gp"><span>กลุ่มผู้มีภาวะพึ่งพิง</span><div class="rb" id="hgrp"></div></div>
 <div class="sm"><div><b>✓ สรุปผลการประเมินภาพรวม</b><textarea class="hin" id="hsum" rows="3"></textarea></div>
@@ -3950,7 +3966,15 @@ function units(){
 }
 $('axun').onchange=function(){$('axuo').hidden=(this.value!=='__other')};
 function okid(v){if(!/^[0-9]{13}$/.test(v))return false;var s=0;for(var i=0;i<12;i++)s+=(+v[i])*(13-i);return (11-s%11)%10===+v[12]}
-function out(){var s=ld();sv(null);paint();if(s)api('/auth/v1/logout',null,s.at).catch(function(){})}
+function wipeReload(){try{if(window.PPL)PPL.wipeAll()}catch(e){}location.reload()}
+function out(){var s=ld();if(!s)return;
+  var dirty=syOk()&&(syT||localStorage.getItem('syp:'+PPL.cur())),pr=Promise.resolve({ok:true});
+  if(dirty){clearTimeout(syT);syT=null;pr=syPush()}
+  pr.then(function(r){
+    if(!r.ok&&!r.skip&&!confirm('ยังส่งข้อมูลล่าสุดขึ้นระบบไม่สำเร็จ ถ้าออกจากระบบ ข้อมูลที่ยังไม่ได้ส่งในเครื่องจะถูกลบ ต้องการออกจากระบบต่อไหม?'))return;
+    sv(null);api('/auth/v1/logout',null,s.at).catch(function(){}).then(wipeReload);setTimeout(wipeReload,1500);
+  });
+}
 function msg(r,d){
   var m=((d&&(d.error_code||d.msg||d.error_description||d.message))||'')+'';
   if(/invalid_credentials|Invalid login/i.test(m))return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
@@ -4026,7 +4050,7 @@ function refresh(force){
   if(!force&&s.exp-Date.now()>60000)return Promise.resolve();
   return api('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.rt}).then(jsn).then(function(x){
     if(x[0].ok&&x[1].access_token){var o=ld()||s;sv({at:x[1].access_token,rt:x[1].refresh_token,exp:Date.now()+(x[1].expires_in||3600)*1000,em:o.em,nm:o.nm,rl:o.rl})}
-    else if(x[0].status>=400&&x[0].status<500){sv(null);paint()}
+    else if(x[0].status>=400&&x[0].status<500){sv(null);wipeReload()}
   }).catch(function(){});
 }
 window.CGDB={list:function(){
@@ -4075,7 +4099,7 @@ function recheck(){
   var s=ld();if(!s)return;
   stat(s.at).then(function(st){
     if(!st.ok)return;
-    if(!st.row||st.row.status!=='approved'){sv(null);paint();return}
+    if(!st.row||st.row.status!=='approved'){sv(null);wipeReload();return}
     if(st.row.role!==s.rl||(st.row.full_name||'')!==(s.nm||'')){var o=ld();if(o){o.rl=st.row.role||'';o.nm=st.row.full_name||'';sv(o);paint()}}
   }).catch(function(){});
 }
@@ -4154,23 +4178,54 @@ function collectScr(P){
   o.g=cellT(document.getElementById('hgrp'));o.sum=(document.getElementById('hsum')||{}).value||'';
   return o;
 }
-function dbSave(){
-  var P=lp('health:person');
-  if(!P||!P.name||!P.lname||String(P.id||'').length!==13||!P.d||!P.m||!P.y||!P.prov||!P.dist||!P.sub||!P.house){dtoast('กรุณาลงทะเบียนข้อมูลผู้สูงอายุให้ครบก่อน (ชื่อ เลขบัตร วันเกิด ที่อยู่ บ้านเลขที่)');return}
+var SYW=['admin','volunteer','manager','director'],syT=null,syBusy=false;
+function syOk(){var u=ld();return !!u&&SYW.indexOf(u.rl)>=0&&!!window.PPL}
+function syP(){var P=lp('health:person');return (P&&P.name&&P.lname&&String(P.id||'').length===13&&P.d&&P.m&&P.y&&P.prov&&P.dist&&P.sub&&P.house)?P:null}
+function syShow(t,c){var e=$('hsync');if(!e)return;e.hidden=!t||!ld();e.textContent=t||'';e.className='hsync '+(c||'')}
+function hhmm(){var d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())}
+function buildRec(P,at){
   var a=lp('adl:last'),t=lp('tai:last'),an=lp('adl:ans');
   var rec={id_card:String(P.id),first_name:P.name,last_name:P.lname,birth_date:(P.y-543)+'-'+p2(P.m)+'-'+p2(P.d),province:P.prov,amphoe:P.dist,tambon:P.sub,moo:P.moo||null,house_no:P.house};
   if(a&&a.score!=null){rec.adl_score=a.score;rec.adl_level=a.level||null;rec.adl_at=new Date(a.at||Date.now()).toISOString();if(an)rec.adl_answers=an}
   if(t&&t.group){rec.tai_group=t.group;rec.tai_at=new Date(t.at||Date.now()).toISOString();if(t.scores)rec.tai_scores=t.scores}
   if(P.hu)rec.health_unit=P.hu;
-  rec.sex=P.sex||null;rec.screening=collectScr(P);rec.screened_at=new Date().toISOString();rec.screened_by_name=(ld()&&(ld().nm||ld().em))||null;
+  rec.sex=P.sex||null;rec.screening=collectScr(P);rec.screened_at=new Date(at).toISOString();rec.screened_by_name=(ld()&&(ld().nm||ld().em))||null;
   var dp=depOf(a,t);if(dp!=null)rec.dep_group=dp;
-  var b=$('hdbs');b.disabled=true;
-  getTok().then(function(tok){var h=hd(tok);h.Prefer='resolution=merge-duplicates,return=minimal';return fetch(SU+'/rest/v1/elders?on_conflict=id_card',{method:'POST',headers:h,body:JSON.stringify(rec)})}).then(jsn).then(function(x){
-    if(x[0].ok)dtoast('บันทึกข้อมูลของ '+P.name+' ขึ้นฐานข้อมูลเรียบร้อยแล้วค่ะ');
-    else if(x[0].status===401||x[0].status===403||(x[1]&&x[1].code==='42501'))dtoast('ไม่มีสิทธิ์บันทึกข้อมูลนี้ (บันทึกได้เฉพาะผู้สูงอายุในตำบลเดียวกับคุณ หรือข้อมูลนี้เป็นของพื้นที่อื่น)');
-    else dtoast('บันทึกขึ้นฐานข้อมูลไม่สำเร็จ ('+x[0].status+') ตรวจว่ารันไฟล์ SQL ล่าสุดใน Supabase แล้ว');
-  }).catch(function(){dtoast('เชื่อมต่อระบบไม่ได้ กรุณาลองใหม่')}).then(function(){b.disabled=false});
+  rec.snapshot=PPL.dump();rec.snapshot_at=new Date(at).toISOString();
+  return rec;
 }
+/* ส่งข้อมูลคนปัจจุบันขึ้นฐานข้อมูล (ใช้ เวลาแก้ไขล่าสุด เป็นตัวตัดสิน: ใหม่กว่าชนะ) */
+function syPush(){
+  if(!syOk())return Promise.resolve({ok:false,skip:1});
+  var P=syP();if(!P){syShow('ยังกรอกข้อมูลส่วนบุคคลไม่ครบ จึงยังไม่ส่งขึ้นระบบ','w');return Promise.resolve({ok:false,skip:1,incomplete:1})}
+  var cur=PPL.cur(),at=PPL.at()||Date.now(),rec=buildRec(P,at);syBusy=true;syShow('กำลังส่งขึ้นระบบ...','');
+  return getTok().then(function(tok){var h=hd(tok);h.Prefer='resolution=merge-duplicates,return=representation';return fetch(SU+'/rest/v1/elders?on_conflict=id_card&select=id_card,snapshot_at',{method:'POST',headers:h,body:JSON.stringify(rec)})}).then(jsn).then(function(x){
+    syBusy=false;
+    if(x[0].ok){
+      var row=Array.isArray(x[1])&&x[1][0],dbAt=row&&row.snapshot_at?Date.parse(row.snapshot_at):0;
+      if(dbAt>at+1000){syShow('ข้อมูลในระบบใหม่กว่า กำลังโหลดฉบับล่าสุด...','w');dbLoadId(String(P.id));return {ok:true,stale:1}}
+      try{localStorage.removeItem('syp:'+cur)}catch(e){}
+      syShow('บันทึกขึ้นระบบแล้ว '+hhmm()+' น.','');return {ok:true};
+    }
+    try{localStorage.setItem('syp:'+cur,'1')}catch(e){}
+    if(x[0].status===401||x[0].status===403||(x[1]&&x[1].code==='42501')){syShow('ไม่มีสิทธิ์บันทึกข้อมูลคนนี้ (เฉพาะผู้สูงอายุในตำบลเดียวกับคุณ)','e');return {ok:false,status:x[0].status,denied:1}}
+    syShow('ส่งขึ้นระบบไม่สำเร็จ ('+x[0].status+') ตรวจว่ารันไฟล์ SQL ล่าสุดแล้ว','e');return {ok:false,status:x[0].status};
+  }).catch(function(){syBusy=false;try{localStorage.setItem('syp:'+cur,'1')}catch(e){}syShow('ยังไม่มีอินเทอร์เน็ต ข้อมูลเก็บในเครื่องไว้ก่อน จะส่งให้เองเมื่อออนไลน์','w');return {ok:false,status:0}});
+}
+function dbLoadId(idc){
+  getTok().then(function(tok){return fetch(SU+'/rest/v1/elders?select=*&id_card=eq.'+encodeURIComponent(idc),{headers:hd(tok)})}).then(jsn).then(function(x){var r=Array.isArray(x[1])&&x[1][0];if(r)dbPull(r,true)}).catch(function(){})}
+function dbSave(){
+  if(!syP()){dtoast('กรุณาลงทะเบียนข้อมูลผู้สูงอายุให้ครบก่อน (ชื่อ เลขบัตร วันเกิด ที่อยู่ บ้านเลขที่)');return}
+  var b=$('hdbs');b.disabled=true;
+  syPush().then(function(r){
+    if(r.ok&&!r.stale)dtoast('บันทึกข้อมูลของ '+syP().name+' ขึ้นฐานข้อมูลเรียบร้อยแล้วค่ะ');
+    else if(r.denied)dtoast('ไม่มีสิทธิ์บันทึกข้อมูลนี้ (บันทึกได้เฉพาะผู้สูงอายุในตำบลเดียวกับคุณ หรือข้อมูลนี้เป็นของพื้นที่อื่น)');
+    else if(!r.ok&&!r.skip)dtoast(r.status?'บันทึกขึ้นฐานข้อมูลไม่สำเร็จ ('+r.status+') ตรวจว่ารันไฟล์ SQL ล่าสุดใน Supabase แล้ว':'เชื่อมต่อระบบไม่ได้ กรุณาลองใหม่');
+  }).then(function(){b.disabled=false});
+}
+addEventListener('ppl-change',function(){if(!syOk())return;clearTimeout(syT);syShow('รอส่งขึ้นระบบ...','');syT=setTimeout(function(){syT=null;syPush()},2000)});
+function syRetry(){if(syOk()&&!syBusy&&window.PPL&&localStorage.getItem('syp:'+PPL.cur()))syPush()}
+addEventListener('online',syRetry);setTimeout(syRetry,2500);
 function dbm(t){var e=$('axdm');e.hidden=!t;e.textContent=t||''}
 var DR=[];
 function dbFind(q){
@@ -4192,9 +4247,15 @@ function dbDraw(){
   [].forEach.call($('axdl').querySelectorAll('.axa button'),function(b){b.onclick=function(){dbPull(DR[+b.getAttribute('data-i')])}});
 }
 function zipOf(p,d,s){var g=window.GEO||{};try{var a=g[p][d].split(',');for(var i=0;i<a.length;i++){var j=a[i].lastIndexOf(':');if(a[i].slice(0,j)===s)return a[i].slice(j+1)}}catch(e){}return ''}
-function dbPull(r){
+function dbPull(r,force){
   var ex=window.PPL&&PPL.findCid(r.id_card);
   if(!window.PPL){dbm('ใช้งานไม่ได้ในหน้านี้');return}
+  if(r.snapshot&&typeof r.snapshot==='object'){
+    var dbAt=Date.parse(r.snapshot_at)||0;
+    if(ex&&!force&&PPL.atOf(ex.id)>dbAt){PPL.use(ex.id);dtoast('ข้อมูลในเครื่องใหม่กว่า ใช้ฉบับในเครื่องและส่งขึ้นระบบให้');$('axdb').classList.remove('on');location.hash='#health';setTimeout(function(){location.reload()},250);return}
+    PPL.applySnap(r.snapshot,dbAt);try{localStorage.removeItem('syp:'+PPL.cur())}catch(e){}
+    $('axdb').classList.remove('on');location.hash='#health';setTimeout(function(){location.reload()},250);return;
+  }
   if(ex)PPL.use(ex.id);else PPL.add();
   var q=(r.birth_date||'').split('-'),P=lp('health:person')||{};
   P.name=r.first_name;P.lname=r.last_name;P.id=r.id_card;P.d=+q[2];P.m=+q[1];P.y=(+q[0])+543;
@@ -4511,8 +4572,10 @@ function rpRoute(){var on=location.hash==='#report';document.documentElement.cla
 addEventListener('hashchange',rpRoute);
 $('hdbs').onclick=dbSave;
 $('hdbf').onclick=function(){$('axdb').classList.add('on');$('axdq').value='';dbFind('')};
+function pplGate(){if(location.hash==='#people'&&ld()){location.hash='#health';setTimeout(function(){$('axdb').classList.add('on');$('axdq').value='';dbFind('')},50)}}
+addEventListener('hashchange',pplGate);setTimeout(pplGate,0);
 (function(){var lb=$('hlist');if(!lb)return;var old=lb.onclick;
-  lb.onclick=function(e){var u=ld();if(u&&(u.rl==='manager'||u.rl==='admin')){$('axdb').classList.add('on');$('axdq').value='';dbFind('');return}if(old)return old.call(this,e)}})();
+  lb.onclick=function(e){var u=ld();if(u){$('axdb').classList.add('on');$('axdq').value='';dbFind('');return}if(old)return old.call(this,e)}})();
 $('axqf').onsubmit=function(e){e.preventDefault();dbFind($('axdq').value)};
 $('axdc').onclick=function(){$('axdb').classList.remove('on')};
 $('axdb').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on')});
