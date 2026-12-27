@@ -4511,6 +4511,8 @@ function rpRoute(){var on=location.hash==='#report';document.documentElement.cla
 addEventListener('hashchange',rpRoute);
 $('hdbs').onclick=dbSave;
 $('hdbf').onclick=function(){$('axdb').classList.add('on');$('axdq').value='';dbFind('')};
+(function(){var lb=$('hlist');if(!lb)return;var old=lb.onclick;
+  lb.onclick=function(e){var u=ld();if(u&&(u.rl==='manager'||u.rl==='admin')){$('axdb').classList.add('on');$('axdq').value='';dbFind('');return}if(old)return old.call(this,e)}})();
 $('axqf').onsubmit=function(e){e.preventDefault();dbFind($('axdq').value)};
 $('axdc').onclick=function(){$('axdb').classList.remove('on')};
 $('axdb').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on')});
